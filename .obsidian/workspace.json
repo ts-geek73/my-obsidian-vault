@@ -11,10 +11,14 @@
             "id": "7bfc111f43b8d166",
             "type": "leaf",
             "state": {
-              "type": "empty",
-              "state": {},
+              "type": "markdown",
+              "state": {
+                "file": "file:/home/tsgeek73/Downloads/MCP Permission Changes Handling Stale Tools and Access-Denied Errors.md",
+                "mode": "source",
+                "source": false
+              },
               "icon": "lucide-file",
-              "title": "New tab"
+              "title": "MCP Permission Changes Handling Stale Tools and Access-Denied Errors"
             }
           }
         ]
