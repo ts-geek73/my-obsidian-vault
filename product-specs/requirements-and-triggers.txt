@@ -1,0 +1,246 @@
+================================================================================
+LINKEDIN-WATCHER: BUSINESS REQUIREMENTS & MANUAL TESTING TRIGGERS
+Branch Changes: main...HEAD
+================================================================================
+
+TABLE OF CONTENTS
+1. Overview & Business Objectives
+2. Business Requirements Breakdown (BR-1 to BR-5)
+3. Complete List of Manual Triggers (Make, Docker Compose, Python)
+4. Source Code & Script References
+
+================================================================================
+1. OVERVIEW & BUSINESS OBJECTIVES
+================================================================================
+The branch introduces major enhancements focused on three commercial outcomes:
+1. Higher Quality Engagement: Providing human reviewers with dual-tone comment
+   options (playful banter vs. professional insight) to eliminate generic AI spam.
+2. Content Consistency & Intelligence: Automating market trend discovery and
+   delivering daily, publication-ready LinkedIn post packs directly to account owners.
+3. Centralized Team Visibility: Automatically logging all social listening
+   discoveries into a shared Google Sheet ("Digest Log") for cross-functional auditing.
+
+================================================================================
+2. BUSINESS REQUIREMENTS BREAKDOWN
+================================================================================
+
+--------------------------------------------------------------------------------
+BR-1: Dual-Tone Thought Leadership & Engagement Options
+--------------------------------------------------------------------------------
+- Business Need: One-size-fits-all commenting damages brand authenticity. Page
+  owners need distinct tone options matching the specific post context.
+- Requirements:
+  * Provide reviewers two distinct comment drafts for every qualifying post:
+    - Option 1 (Gen-Z / Playful / Witty): Conversational banter to drive consumer
+      rapport and virality.
+    - Option 2 (Clear & Professional): Commercial, operational insights focusing
+      on FMCG metrics and brand growth.
+  * Enforce strict human-sounding rules: 1-2 sentences (<320 chars), ending with
+    punctuation, zero banned clichés ("great share", "well deserved").
+- Business ROI: Drops review time from 5-10 minutes to under 15 seconds per post.
+
+--------------------------------------------------------------------------------
+BR-2: Automated Weekly Market Intelligence & Topic Discovery
+--------------------------------------------------------------------------------
+- Business Need: Content creators face weekly writer`s block when deciding what
+  topics to post across the retail and FMCG sectors.
+- Requirements:
+  * Automatically discover 10-15 high-signal industry news topics every Monday
+    morning at 08:30 IST.
+  * Source across 6 core commercial categories (Retail Distribution, On-Shelf
+    Availability, Rate of Sale, Pricing & Promotions, Product Innovation,
+    Shopper Behaviour).
+  * Validate topics with live Google Trends search volumes (GB & US) and article
+    coverage counts.
+  * Deliver the curated drop to Slack and inject topics into Monday planning DMs.
+- Business ROI: Eliminates weekly content ideation bottlenecks and aligns brand
+  posts with real-time industry news cycles.
+
+--------------------------------------------------------------------------------
+BR-3: Just-in-Time Daily Post Packs with In-Place Regeneration
+--------------------------------------------------------------------------------
+- Business Need: Writing LinkedIn posts every morning creates daily friction and
+  inconsistent posting cadences for busy founders.
+- Requirements:
+  * Send the account owner a private Slack reminder at 09:00 IST on scheduled
+    posting days with a ready-to-publish draft based on their planned topic.
+  * Attach live news citations and verified search interest metrics.
+  * Provide an interactive "🔄 Regenerate Draft" button in Slack to refresh the
+    post angle in-place without context-switching.
+  * Ensure idempotency: never double-send reminders already recorded today.
+- Business ROI: Guarantees daily LinkedIn posting consistency for founders with
+  zero friction.
+
+--------------------------------------------------------------------------------
+BR-4: Centralized Spreadsheet Synchronization (Google Sheets Auto-Fill)
+--------------------------------------------------------------------------------
+- Business Need: Ephemeral Slack alerts make it difficult for leadership and
+  clients to audit historical activity across accounts (GrowSights, Vitrag, Riddhi).
+- Requirements:
+  * Dual-dispatch every approved Slack finding into a shared Google Sheet tab
+    ("Digest Log", columns A through P).
+  * Record post URL (deduplication key), author, priority rating, category,
+    voice/owner, timestamp (IST), and both drafted comment variants.
+  * Non-blocking execution: webhook failures must never crash core polling loops.
+- Business ROI: Real-time, transparent audit log for social listening and content.
+
+--------------------------------------------------------------------------------
+BR-5: Cost Guardrails, Mobile Visibility & Operational Health
+--------------------------------------------------------------------------------
+- Business Need: Prevent uncontrolled LLM bill spikes and ensure team members
+  reviewing alerts on mobile lock screens see clean notification previews.
+- Requirements:
+  * Enforce maximum output token caps per persona (COMPANY_MAX_TOKENS,
+    PROFILE_MAX_TOKENS).
+  * Extract clean fallback text for all Slack cards so mobile notifications
+    display informative author and copy summaries instead of blank blocks.
+  * Provide CLI benchmarking tools to verify LLM providers (Groq and Gemini)
+    and inspect exact token costs before production rollout.
+- Business ROI: Predictable AI operating costs and faster mobile triage.
+
+================================================================================
+3. COMPLETE LIST OF MANUAL TRIGGERS
+================================================================================
+
+--------------------------------------------------------------------------------
+TRIGGER 1: Dual-Tone Comment Drafting & Review Cards (BR-1)
+--------------------------------------------------------------------------------
+Tests LLM generation of Option 1 (Playful) and Option 2 (Professional).
+
+* Via Make:
+    make test-comments
+
+* Via Docker Compose:
+    # Test drafting for company page (GrowSights)
+    docker compose run --rm watcher python -m scripts.test_account_comments --account growsights --count 5
+
+    # Test drafting for personal profile voice (Vitrag / Riddhi)
+    docker compose run --rm watcher python -m scripts.test_account_comments --account vitrag --count 5
+
+* Via Local Python:
+    .venv/bin/python -m scripts.test_account_comments --account growsights --count 5
+
+--------------------------------------------------------------------------------
+TRIGGER 2: Weekly Trending Topics Discovery & Slack Drop (BR-2)
+--------------------------------------------------------------------------------
+Runs multi-feed RSS discovery, Google Trends validation, and Slack drop.
+
+* Via Make:
+    make trending-topics
+
+* Via Docker Compose:
+    # Dry-run: logs the generated drop without sending to Slack
+    docker compose run --rm watcher python scripts/run_trending_topics.py --once --dry-run
+
+    # Live run: executes discovery, LLM editorial synthesis, and Slack post
+    docker compose run --rm watcher python scripts/run_trending_topics.py --once
+
+    # Seed mode: test fallback evergreen topics without calling RSS networks
+    docker compose run --rm watcher python scripts/run_trending_topics.py --once --seed --dry-run
+
+* Via Local Python:
+    PYTHONPATH=. .venv/bin/python scripts/run_trending_topics.py --once --dry-run
+
+--------------------------------------------------------------------------------
+TRIGGER 3: Daily Post Pack Generation & Slack DM with Regeneration (BR-3)
+--------------------------------------------------------------------------------
+Fetches live search volume & news for a topic, drafts a post, and sends Slack DM.
+
+* Via Docker Compose:
+    # Dry-run: tests signal search & post drafting without sending to Slack
+    docker compose run --rm watcher python scripts/test_daily_post_slack.py --topic "AI in Retail Supermarket Operations" --account growsights --dry-run
+
+    # Live run: delivers the complete post pack DM to the account owner in Slack
+    docker compose run --rm watcher python scripts/test_daily_post_slack.py --topic "AI in Retail Supermarket Operations" --account growsights --force
+
+* Via Local Python:
+    .venv/bin/python scripts/test_daily_post_slack.py --topic "Challenger Beverage Expansion" --account growsights --dry-run
+
+* Testing Regeneration:
+    In the Slack message received, click the "🔄 Regenerate Draft" button to test
+    in-place message update and SQLite persistence.
+
+--------------------------------------------------------------------------------
+TRIGGER 4: Google Sheets Webhook Autofill ("Digest Log" Sync) (BR-4)
+--------------------------------------------------------------------------------
+Tests dual-dispatching finding cards and both comment options into Google Sheets.
+
+* Via Make:
+    make test-autofill
+
+* Via Docker Compose:
+    # Dry-run payload check
+    docker compose run --rm watcher python -m scripts.test_finding_autofill --dry-run
+
+    # Live dispatch under different voice personas
+    docker compose run --rm watcher python -m scripts.test_finding_autofill --voice GrowSights
+    docker compose run --rm watcher python -m scripts.test_finding_autofill --voice Vitrag
+    docker compose run --rm watcher python -m scripts.test_finding_autofill --voice Riddhi
+
+* Via Local Python:
+    .venv/bin/python -m scripts.test_finding_autofill --voice GrowSights
+
+--------------------------------------------------------------------------------
+TRIGGER 5: LLM Token Limits & Provider Health Check (BR-5)
+--------------------------------------------------------------------------------
+Tests Groq and Gemini APIs, inspecting token usage, speed, and validation.
+
+* Via Docker Compose:
+    # Test both Groq and Gemini on company prompt
+    docker compose run --rm watcher python scripts/check_llm_providers.py
+
+    # Test personal profile mode on Groq only
+    docker compose run --rm watcher python scripts/check_llm_providers.py --groq --mode personal
+
+    # Test Gemini only
+    docker compose run --rm watcher python scripts/check_llm_providers.py --gemini --mode company
+
+* Via Local Python:
+    .venv/bin/python scripts/check_llm_providers.py
+
+--------------------------------------------------------------------------------
+TRIGGER 6: Full Live Polling Cycle Verification
+--------------------------------------------------------------------------------
+Tests the complete end-to-end watcher polling pipeline.
+
+* Via Make:
+    # Dry-run company account cycle (logs what would be sent)
+    make dry-run
+
+    # Dry-run personal profiles cycle
+    make dry-run-profiles
+
+    # Single live execution cycle for company accounts
+    make once
+
+    # Single live execution cycle for personal profiles
+    make once-profiles
+
+* Via Docker Compose:
+    docker compose run --rm watcher python -m src.main --once --dry-run
+    docker compose run --rm -e PROFILE_MONITORING_ENABLED=true watcher python -m src.main --once --dry-run
+
+--------------------------------------------------------------------------------
+TRIGGER 7: Automated Test Suite (347 Tests)
+--------------------------------------------------------------------------------
+Runs all regression and unit tests.
+
+* Via Make:
+    make test
+
+* Via Local Python:
+    .venv/bin/pytest -v
+
+================================================================================
+4. SOURCE CODE & SCRIPT REFERENCES
+================================================================================
+- Trending Topics:      src/trending_topics.py, scripts/run_trending_topics.py
+- Daily Post Pack:      src/daily_post.py, scripts/test_daily_post_slack.py
+- Sheets Integration:   src/sheets.py, config/daily_findings_app_script.js, scripts/test_finding_autofill.py
+- Dual-Tone Drafter:    src/drafter.py, config/prompts/company_page.yml, config/prompts/personal_profile.yml
+- Slack Notification:   src/notifier.py, src/plan_bot.py
+- Scheduler:            src/scheduler.py
+- Database Layer:       src/store.py (weekly_trending_topics, daily_post_reminders)
+- Configuration:        src/config.py, .env.example, Makefile
+================================================================================
+
