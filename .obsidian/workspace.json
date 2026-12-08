@@ -4,11 +4,11 @@
     "type": "split",
     "children": [
       {
-        "id": "568af51ba11499d7",
+        "id": "8be99555ca487734",
         "type": "tabs",
         "children": [
           {
-            "id": "2a5fe797a118b0eb",
+            "id": "7bfc111f43b8d166",
             "type": "leaf",
             "state": {
               "type": "empty",
@@ -178,16 +178,19 @@
       "daily-notes:Open today's daily note": false,
       "templates:Insert template": false,
       "command-palette:Open command palette": false,
-      "bases:Create new base": false
+      "bases:Create new base": false,
+      "obsidian-git:Open Git source control": false
     }
   },
-  "active": "2a5fe797a118b0eb",
+  "active": "7bfc111f43b8d166",
   "lastOpenFiles": [
+    "README.md",
+    "Kushal.md",
+    "index.md",
     "exec-plans/completed/profile-cleanup-and-sticky-commenter.md",
     "exec-plans/tech-debt-tracker.md",
     "operations/recommended-testing-flow.md",
     "operations/server-debugging.md",
-    "index.md",
     "Untitled.canvas",
     "Untitled.base",
     "design-docs/analytics-and-outcome-tracking-guide.md"
