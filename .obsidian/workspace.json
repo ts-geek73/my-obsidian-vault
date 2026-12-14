@@ -20,8 +20,23 @@
               "icon": "lucide-file",
               "title": "CHECK_INSTRUCTIONS"
             }
+          },
+          {
+            "id": "21210c2a3771e80d",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "file:/home/tsgeek73/Desktop/growart_us_ca_checker_final_v2.0/FINAL_SUMMARY.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "FINAL_SUMMARY"
+            }
           }
-        ]
+        ],
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -197,7 +212,7 @@
       "obsidian-git:Open Git source control": false
     }
   },
-  "active": "a1c9c6fed0a6ef1e",
+  "active": "21210c2a3771e80d",
   "lastOpenFiles": [
     "file:/home/tsgeek73/Desktop/COMPLIANCE_CHECKS_WALKTHROUGH_GUIDE.md",
     "Untitled.base",
